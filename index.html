@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora de IMC</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      padding: 24px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 24px;
+      padding: 40px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .header .icon {
+      width: 64px;
+      height: 64px;
+      background: linear-gradient(135deg, #e94560, #0f3460);
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+      font-size: 28px;
+    }
+
+    .header h1 {
+      color: #fff;
+      font-size: 1.8rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .header p {
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 0.9rem;
+      margin-top: 6px;
+    }
+
+    .toggle-group {
+      display: flex;
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 28px;
+    }
+
+    .toggle-group button {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .toggle-group button.active {
+      background: linear-gradient(135deg, #e94560, #c73652);
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(233, 69, 96, 0.35);
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 10px;
+    }
+
+    .input-wrapper {
+      position: relative;
+    }
+
+    .input-wrapper input {
+      width: 100%;
+      padding: 16px 60px 16px 20px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      color: #fff;
+      font-size: 1.1rem;
+      font-weight: 500;
+      outline: none;
+      transition: all 0.25s ease;
+      appearance: none;
+      -moz-appearance: textfield;
+    }
+
+    .input-wrapper input::-webkit-inner-spin-button,
+    .input-wrapper input::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+    }
+
+    .input-wrapper input:focus {
+      border-color: #e94560;
+      background: rgba(233, 69, 96, 0.08);
+      box-shadow: 0 0 0 3px rgba(233, 69, 96, 0.15);
+    }
+
+    .input-wrapper input::placeholder {
+      color: rgba(255, 255, 255, 0.25);
+    }
+
+    .input-unit {
+      position: absolute;
+      right: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: rgba(255, 255, 255, 0.4);
+      font-size: 0.85rem;
+      font-weight: 600;
+      pointer-events: none;
+    }
+
+    .btn-calc {
+      width: 100%;
+      padding: 17px;
+      margin-top: 8px;
+      background: linear-gradient(135deg, #e94560, #c73652);
+      border: none;
+      border-radius: 14px;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      box-shadow: 0 6px 20px rgba(233, 69, 96, 0.4);
+    }
+
+    .btn-calc:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(233, 69, 96, 0.5);
+    }
+
+    .btn-calc:active {
+      transform: translateY(0);
+    }
+
+    /* Result */
+    .result {
+      margin-top: 32px;
+      display: none;
+      animation: fadeUp 0.45s ease;
+    }
+
+    .result.show {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-card {
+      border-radius: 18px;
+      padding: 28px;
+      text-align: center;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.05);
+    }
+
+    .result-label {
+      color: rgba(255,255,255,0.55);
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+
+    .result-value {
+      font-size: 4rem;
+      font-weight: 800;
+      line-height: 1;
+      background: linear-gradient(135deg, #fff, rgba(255,255,255,0.7));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 10px;
+    }
+
+    .result-category {
+      display: inline-block;
+      padding: 6px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    /* Scale bar */
+    .scale-wrap {
+      margin-top: 24px;
+    }
+
+    .scale-bar {
+      position: relative;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(to right,
+        #3b9de8 0%,
+        #3b9de8 18.5%,
+        #2ecc71 18.5%,
+        #2ecc71 24.9%,
+        #f39c12 24.9%,
+        #f39c12 29.9%,
+        #e74c3c 29.9%,
+        #e74c3c 100%
+      );
+      overflow: visible;
+    }
+
+    .scale-pointer {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 20px;
+      height: 20px;
+      background: #fff;
+      border-radius: 50%;
+      box-shadow: 0 0 0 3px rgba(255,255,255,0.3), 0 4px 12px rgba(0,0,0,0.4);
+      transition: left 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .scale-labels {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+    }
+
+    .scale-labels span {
+      font-size: 0.7rem;
+      color: rgba(255,255,255,0.4);
+      font-weight: 600;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .info-item {
+      background: rgba(255,255,255,0.05);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .info-item .info-label {
+      font-size: 0.7rem;
+      color: rgba(255,255,255,0.4);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .info-item .info-value {
+      font-size: 1rem;
+      color: #fff;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      margin: 24px 0;
+    }
+
+    /* categories */
+    .cat-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .cat-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: rgba(255,255,255,0.04);
+      border-radius: 10px;
+    }
+
+    .cat-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .cat-item span {
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.55);
+    }
+
+    .cat-item strong {
+      display: block;
+      font-size: 0.7rem;
+      color: rgba(255,255,255,0.3);
+    }
+
+    /* Tips */
+    .tips-section {
+      margin-top: 20px;
+    }
+
+    .tips-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tips-header span {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: rgba(255,255,255,0.5);
+    }
+
+    .tips-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tip-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 12px;
+      padding: 13px 15px;
+    }
+
+    .tip-icon {
+      font-size: 1.1rem;
+      line-height: 1;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .tip-text {
+      font-size: 0.82rem;
+      color: rgba(255,255,255,0.65);
+      line-height: 1.5;
+    }
+
+    .tip-text strong {
+      display: block;
+      color: rgba(255,255,255,0.9);
+      font-size: 0.85rem;
+      margin-bottom: 2px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="header">
+    <div class="icon">⚖️</div>
+    <h1>Calculadora de IMC</h1>
+    <p>Índice de Massa Corporal</p>
+  </div>
+
+  <div class="toggle-group">
+    <button class="active" id="btn-metric" onclick="setUnit('metric')">Métrico (kg/m)</button>
+    <button id="btn-imperial" onclick="setUnit('imperial')">Imperial (lb/in)</button>
+  </div>
+
+  <div class="form-group">
+    <label>Peso</label>
+    <div class="input-wrapper">
+      <input type="text" inputmode="decimal" id="weight" placeholder="Ex: 71,5" />
+      <span class="input-unit" id="unit-weight">kg</span>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label>Altura</label>
+    <div class="input-wrapper">
+      <input type="text" inputmode="decimal" id="height" placeholder="Ex: 1,69" />
+      <span class="input-unit" id="unit-height">m</span>
+    </div>
+  </div>
+
+  <button class="btn-calc" onclick="calculate()">Calcular IMC</button>
+
+  <div class="result" id="result">
+    <div class="result-card">
+      <div class="result-label">Seu IMC</div>
+      <div class="result-value" id="imc-value">--</div>
+      <span class="result-category" id="imc-category">--</span>
+
+      <div class="scale-wrap">
+        <div class="scale-bar">
+          <div class="scale-pointer" id="scale-pointer" style="left: 0%"></div>
+        </div>
+        <div class="scale-labels">
+          <span>10</span>
+          <span>18.5</span>
+          <span>25</span>
+          <span>30</span>
+          <span>40+</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-item">
+        <div class="info-label">Peso Ideal Min.</div>
+        <div class="info-value" id="ideal-min">--</div>
+      </div>
+      <div class="info-item">
+        <div class="info-label">Peso Ideal Max.</div>
+        <div class="info-value" id="ideal-max">--</div>
+      </div>
+    </div>
+
+    <hr class="divider" />
+
+    <div class="cat-list">
+      <div class="cat-item">
+        <div class="cat-dot" style="background:#3b9de8"></div>
+        <div>
+          <span>Abaixo do peso</span>
+          <strong>&lt; 18.5</strong>
+        </div>
+      </div>
+      <div class="cat-item">
+        <div class="cat-dot" style="background:#2ecc71"></div>
+        <div>
+          <span>Peso normal</span>
+          <strong>18.5 – 24.9</strong>
+        </div>
+      </div>
+      <div class="cat-item">
+        <div class="cat-dot" style="background:#f39c12"></div>
+        <div>
+          <span>Sobrepeso</span>
+          <strong>25 – 29.9</strong>
+        </div>
+      </div>
+      <div class="cat-item">
+        <div class="cat-dot" style="background:#e74c3c"></div>
+        <div>
+          <span>Obesidade</span>
+          <strong>&ge; 30</strong>
+        </div>
+      </div>
+    </div>
+
+    <hr class="divider" />
+
+    <div class="tips-section" id="tips-section">
+      <div class="tips-header">
+        <span>Dicas para melhorar sua saúde</span>
+      </div>
+      <div class="tips-list" id="tips-list"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let unit = 'metric';
+
+  function parseNum(str) {
+    // Aceita vírgula ou ponto como separador decimal
+    return parseFloat(String(str).trim().replace(',', '.'));
+  }
+
+  function setUnit(u) {
+    unit = u;
+    document.getElementById('btn-metric').classList.toggle('active', u === 'metric');
+    document.getElementById('btn-imperial').classList.toggle('active', u === 'imperial');
+    document.getElementById('unit-weight').textContent = u === 'metric' ? 'kg' : 'lb';
+    document.getElementById('unit-height').textContent = u === 'metric' ? 'm' : 'in';
+    document.getElementById('weight').placeholder = u === 'metric' ? 'Ex: 71,5' : 'Ex: 154';
+    document.getElementById('height').placeholder = u === 'metric' ? 'Ex: 1,69' : 'Ex: 69';
+    document.getElementById('result').classList.remove('show');
+  }
+
+  function calculate() {
+    const weightInput = parseNum(document.getElementById('weight').value);
+    const heightInput = parseNum(document.getElementById('height').value);
+
+    if (isNaN(weightInput) || isNaN(heightInput) || weightInput <= 0 || heightInput <= 0) {
+      shake();
+      return;
+    }
+
+    let weightKg, heightM;
+
+    if (unit === 'metric') {
+      weightKg = weightInput;
+      heightM  = heightInput; // já em metros
+    } else {
+      weightKg = weightInput * 0.453592;
+      heightM  = heightInput * 0.0254;
+    }
+
+    const imc = weightKg / (heightM * heightM);
+    displayResult(imc, weightKg, heightM);
+  }
+
+  function displayResult(imc, weightKg, heightM) {
+    const rounded = imc.toFixed(1);
+    document.getElementById('imc-value').textContent = rounded;
+
+    const { label, color, bg } = getCategory(imc);
+    const catEl = document.getElementById('imc-category');
+    catEl.textContent = label;
+    catEl.style.background = bg;
+    catEl.style.color = color;
+
+    // Scale pointer: map IMC 10-40 → 0-100%
+    const pct = Math.min(Math.max(((imc - 10) / 30) * 100, 2), 98);
+    document.getElementById('scale-pointer').style.left = pct + '%';
+
+    // Ideal weight (IMC 18.5–24.9)
+    const minW = (18.5 * heightM * heightM).toFixed(1);
+    const maxW = (24.9 * heightM * heightM).toFixed(1);
+
+    if (unit === 'metric') {
+      document.getElementById('ideal-min').textContent = minW + ' kg';
+      document.getElementById('ideal-max').textContent = maxW + ' kg';
+    } else {
+      document.getElementById('ideal-min').textContent = (minW / 0.453592).toFixed(1) + ' lb';
+      document.getElementById('ideal-max').textContent = (maxW / 0.453592).toFixed(1) + ' lb';
+    }
+
+    // Populate tips
+    const tips = getTips(imc);
+    document.getElementById('tips-list').innerHTML = tips.map(t => `
+      <div class="tip-item">
+        <div class="tip-icon">${t.icon}</div>
+        <div class="tip-text"><strong>${t.title}</strong>${t.text}</div>
+      </div>
+    `).join('');
+
+    const resultEl = document.getElementById('result');
+    resultEl.classList.remove('show');
+    void resultEl.offsetWidth; // reflow for re-animation
+    resultEl.classList.add('show');
+  }
+
+  function getTips(imc) {
+    if (imc < 18.5) return [
+      { icon: '🥩', title: 'Aumente o aporte calórico', text: 'Consuma refeições mais calóricas com alimentos nutritivos: ovos, abacate, castanhas, azeite e carnes magras.' },
+      { icon: '🏋️', title: 'Treinamento de força', text: 'Faça musculação ou exercícios de resistência para ganhar massa muscular de forma saudável.' },
+      { icon: '🍽️', title: 'Fracione as refeições', text: 'Faça de 5 a 6 refeições por dia, incluindo lanches nutritivos entre as principais refeições.' },
+      { icon: '💊', title: 'Consulte um profissional', text: 'Procure um nutricionista para avaliar possíveis deficiências nutricionais e montar um plano individualizado.' },
+    ];
+    if (imc < 25) return [
+      { icon: '✅', title: 'Mantenha os bons hábitos', text: 'Seu IMC está na faixa saudável. Continue com alimentação equilibrada e exercícios regulares.' },
+      { icon: '💧', title: 'Hidratação diária', text: 'Beba de 2 a 3 litros de água por dia. A hidratação adequada melhora energia, pele e metabolismo.' },
+      { icon: '😴', title: 'Priorize o sono', text: 'Durma de 7 a 9 horas por noite. O sono regula hormônios de fome e metabolismo.' },
+      { icon: '🧘', title: 'Gerencie o estresse', text: 'Pratique meditação, yoga ou atividades de lazer. O estresse crônico pode levar ao ganho de peso.' },
+    ];
+    if (imc < 30) return [
+      { icon: '🥗', title: 'Melhore a alimentação', text: 'Reduza ultraprocessados, açúcar e gorduras saturadas. Priorize frutas, legumes, verduras e proteínas magras.' },
+      { icon: '🚶', title: 'Movimente-se mais', text: 'Comece com caminhadas de 30 minutos por dia, 5 vezes na semana. Pequenas mudanças fazem grande diferença.' },
+      { icon: '📏', title: 'Controle as porções', text: 'Use pratos menores e mastigue devagar. Comer conscientemente ajuda a consumir menos calorias naturalmente.' },
+      { icon: '🍺', title: 'Reduza bebidas calóricas', text: 'Evite refrigerantes, sucos industrializados e bebidas alcoólicas. Prefira água, chás e água com gás.' },
+    ];
+    return [
+      { icon: '🩺', title: 'Consulte um médico', text: 'A obesidade exige acompanhamento profissional. Um médico pode avaliar riscos cardiometabólicos e indicar o tratamento adequado.' },
+      { icon: '🥦', title: 'Reeducação alimentar', text: 'Trabalhe com um nutricionista para criar um plano alimentar sustentável, sem dietas restritivas extremas.' },
+      { icon: '🏊', title: 'Exercícios de baixo impacto', text: 'Natação, caminhada e ciclismo são ótimas opções que protegem as articulações enquanto gastam calorias.' },
+      { icon: '📓', title: 'Registre sua alimentação', text: 'Anote o que come ao longo do dia. Esse hábito aumenta a consciência alimentar e facilita mudanças de comportamento.' },
+    ];
+  }
+
+  function getCategory(imc) {
+    if (imc < 18.5) return { label: 'Abaixo do peso', color: '#fff', bg: 'rgba(59,157,232,0.35)' };
+    if (imc < 25)   return { label: 'Peso normal',    color: '#fff', bg: 'rgba(46,204,113,0.35)' };
+    if (imc < 30)   return { label: 'Sobrepeso',      color: '#fff', bg: 'rgba(243,156,18,0.35)' };
+    if (imc < 35)   return { label: 'Obesidade Grau I',   color: '#fff', bg: 'rgba(231,76,60,0.35)' };
+    if (imc < 40)   return { label: 'Obesidade Grau II',  color: '#fff', bg: 'rgba(192,57,43,0.45)' };
+    return           { label: 'Obesidade Grau III',  color: '#fff', bg: 'rgba(120,40,40,0.55)' };
+  }
+
+  function shake() {
+    const card = document.querySelector('.card');
+    card.style.animation = 'none';
+    void card.offsetWidth;
+    card.style.animation = 'shake 0.4s ease';
+  }
+
+  // Add shake keyframes dynamically
+  const style = document.createElement('style');
+  style.textContent = `
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      20%      { transform: translateX(-8px); }
+      40%      { transform: translateX(8px); }
+      60%      { transform: translateX(-5px); }
+      80%      { transform: translateX(5px); }
+    }
+  `;
+  document.head.appendChild(style);
+
+  // Allow Enter key to trigger calculation
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') calculate();
+  });
+</script>
+
+</body>
+</html>
